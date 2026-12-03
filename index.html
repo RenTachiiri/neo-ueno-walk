@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ネオ上野ウォーク — SF NIGHT VOL.3</title>
+<meta name="description" content="SF NIGHT VOL.3 の告知に描いた雨の路地「ネオ上野」を歩ける3D。看板に隠れたSFネタ27個を探そう。12.8 TUE 18:00〜 学術バーQ（上野）">
+<meta name="theme-color" content="#0b0911">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rentachiiri.github.io/neo-ueno-walk/">
+<meta property="og:title" content="ネオ上野ウォーク — SF NIGHT VOL.3">
+<meta property="og:description" content="SF NIGHT VOL.3 の告知に描いた雨の路地「ネオ上野」を歩ける3D。看板に隠れたSFネタ27個を探そう。12.8 TUE 18:00〜 学術バーQ（上野）">
+<meta property="og:image" content="https://rentachiiri.github.io/neo-ueno-walk/ogp.jpg">
+<meta property="og:image:width" content="1840">
+<meta property="og:image:height" content="900">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0911'/%3E%3Ctext x='16' y='23' font-size='18' font-family='Arial' font-weight='700' text-anchor='middle' fill='%235fe8ff'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@600;800&family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Rampart+One&family=RocknRoll+One&family=DotGothic16&family=Yusei+Magic&family=Zen+Old+Mincho:wght@900&family=Train+One&family=Orbitron:wght@700;900&display=swap">
+<style>
+/* Layout: full-bleed WebGL street, AR-style HUD pinned to the corners, one modal for the 図鑑. Single deliberate night look. */
+:root {
+  --ink: #0b0911; --panel: rgba(13, 10, 21, .8); --line: rgba(95, 232, 255, .5);
+  --cyan: #5fe8ff; --pink: #ff2a6d; --amber: #ffb547; --text: #f3eef7; --mute: #a99fbd;
+  --display: 'Saira Extra Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  --dot: 'DotGothic16', 'MS Gothic', monospace;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ink); color: var(--text); font-family: var(--body); overflow: hidden; -webkit-user-select: none; user-select: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+body.playing #view { cursor: grab; }
+#view.drag { cursor: grabbing; }
+button { font: inherit; }
+button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* ---------- intro ---------- */
+#intro { position: fixed; inset: 0; display: grid; place-items: center; overflow: auto;
+  background: radial-gradient(ellipse at 50% 70%, rgba(11, 9, 17, .25), rgba(11, 9, 17, .9) 75%);
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(16px, env(safe-area-inset-left, 0px)); }
+.card { width: 100%; max-width: 600px; display: grid; gap: 18px; }
+.big { margin: 0; font: 800 clamp(76px, 18vw, 156px)/.8 var(--display); letter-spacing: .05em; color: rgba(255, 42, 109, .16);
+  -webkit-text-stroke: 2px #fff1f4; text-shadow: 0 0 6px var(--pink), 0 0 24px var(--pink), 0 0 60px rgba(255, 42, 109, .45); }
+.big span { display: inline-block; margin-left: .25em; font-size: .4em; font-weight: 600; color: #fff3f0; -webkit-text-stroke: 0; vertical-align: .9em; letter-spacing: .08em; }
+.lead { margin: 0; font: 900 clamp(22px, 5vw, 30px)/1.3 var(--body); text-wrap: balance; }
+.lead small { display: block; font: 700 14px var(--body); color: var(--mute); letter-spacing: .12em; margin-top: 4px; }
+.p { margin: 0; font: 500 15px/1.9 var(--body); color: #dcd4e6; max-width: 34em; }
+.ev { font: 600 20px/1.2 var(--display); letter-spacing: .08em; color: var(--amber); }
+.ev b { font-family: var(--body); font-weight: 900; font-size: 16px; letter-spacing: .04em; color: var(--text); }
+.how { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 13px/1.6 var(--body); color: var(--mute); }
+.how kbd, .keys kbd { font: 400 12px var(--dot); color: var(--text); border: 1px solid rgba(255, 255, 255, .3); padding: 0 5px; border-radius: 2px; }
+.start { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+#go { font: 900 18px var(--body); letter-spacing: .12em; color: var(--ink); background: var(--cyan); border: 0; padding: 14px 30px; cursor: pointer; box-shadow: 0 0 24px rgba(95, 232, 255, .35); }
+#go:disabled { background: #2f2a3b; color: var(--mute); cursor: progress; box-shadow: none; }
+#load { font: 400 13px var(--dot); color: var(--cyan); }
+body.touch .desk, body:not(.touch) .mob { display: none; }
+
+/* ---------- HUD ---------- */
+.top, .bottom { position: fixed; left: calc(env(safe-area-inset-left, 0px) + 22px); right: calc(env(safe-area-inset-right, 0px) + 22px); display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+.top { top: calc(env(safe-area-inset-top, 0px) + 20px); align-items: flex-start; }
+.bottom { bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); align-items: flex-end; }
+.brand .w { font: 800 32px/.85 var(--display); letter-spacing: .06em; color: rgba(255, 42, 109, .2); -webkit-text-stroke: 1.2px #fff1f4; text-shadow: 0 0 4px var(--pink), 0 0 14px var(--pink); }
+.brand .w span { font-size: 20px; font-weight: 600; color: #fff3f0; -webkit-text-stroke: 0; margin-left: .3em; }
+.brand .e { margin-top: 6px; font: 600 15px var(--display); letter-spacing: .08em; color: var(--amber); text-shadow: 0 1px 6px #000; }
+.brand .e b { font: 700 12px var(--body); color: var(--text); letter-spacing: .02em; }
+#dexBtn { pointer-events: auto; display: flex; align-items: baseline; gap: 10px; font: 400 14px var(--dot); color: var(--cyan); background: var(--panel); border: 1px solid var(--line); padding: 8px 14px 6px; cursor: pointer; }
+#dexBtn b { font: 800 24px var(--display); color: var(--text); letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.keys { font: 500 12px/1.9 var(--body); color: var(--mute); text-shadow: 0 1px 4px #000; }
+.tg { display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+.tg button { font: 400 13px var(--dot); color: var(--mute); background: var(--panel); border: 1px solid rgba(255, 255, 255, .18); padding: 7px 11px; cursor: pointer; }
+.tg button[aria-pressed="true"] { color: var(--cyan); border-color: var(--line); }
+#reticle { position: fixed; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; pointer-events: none; --p: 0; opacity: .35;
+  background: conic-gradient(var(--cyan) calc(var(--p) * 1turn), rgba(255, 255, 255, .5) 0);
+  -webkit-mask: radial-gradient(circle, transparent 15px, #000 15.5px, #000 17px, transparent 17.5px); mask: radial-gradient(circle, transparent 15px, #000 15.5px, #000 17px, transparent 17.5px); transition: opacity .2s; }
+#reticle.on { opacity: 1; }
+#dot { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--text); box-shadow: 0 0 3px #000; pointer-events: none; }
+#scan { position: fixed; left: 50%; top: calc(50% + 26px); transform: translateX(-50%); font: 400 12px var(--dot); letter-spacing: .2em; color: var(--cyan); text-shadow: 0 0 6px #000; pointer-events: none; }
+.tag { position: fixed; left: 0; top: 0; font: 400 12px var(--dot); color: var(--cyan); background: rgba(10, 8, 18, .62); border-left: 2px solid var(--cyan); padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); width: min(440px, calc(100vw - 32px)); transform: translate(-50%, 14px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none;
+  box-sizing: border-box; background: var(--panel); border: 1px solid var(--line); padding: 12px 18px 14px; display: grid; gap: 2px; }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+#toast::before, #toast::after { content: ""; position: absolute; width: 10px; height: 10px; border: 2px solid var(--cyan); }
+#toast::before { left: -3px; top: -3px; border-right: 0; border-bottom: 0; }
+#toast::after { right: -3px; bottom: -3px; border-left: 0; border-top: 0; }
+#toast .k { font: 400 12px var(--dot); letter-spacing: .14em; color: var(--cyan); }
+#toast .n { font: 900 22px/1.35 var(--body); }
+#toast .w { font: 700 14px var(--body); color: var(--amber); }
+#toast .o { font: 500 13px var(--body); color: var(--mute); }
+#stick { position: fixed; left: calc(env(safe-area-inset-left, 0px) + 26px); bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); width: 120px; height: 120px; border-radius: 50%; border: 1px solid var(--line); background: rgba(10, 8, 18, .35); touch-action: none; }
+#knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: rgba(95, 232, 255, .3); border: 1px solid var(--cyan); }
+body:not(.touch) #stick { display: none; }
+
+/* ---------- 図鑑 ---------- */
+#dex { position: fixed; inset: 0; overflow: auto; background: rgba(8, 6, 14, .97);
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 28px) max(16px, env(safe-area-inset-left, 0px)); }
+.dex-in { max-width: 1000px; margin: 0 auto; display: grid; gap: 18px; }
+.dex-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.dex-h h2 { margin: 0; font: 900 28px var(--body); }
+.dex-h h2 span { margin-left: 12px; font: 800 30px var(--display); color: var(--cyan); letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.dex-h p { margin: 4px 0 0; font: 500 13px/1.7 var(--body); color: var(--mute); }
+.dex-b { display: flex; gap: 8px; }
+.dex-b button { font: 700 14px var(--body); color: var(--text); background: transparent; border: 1px solid rgba(255, 255, 255, .3); padding: 8px 16px; cursor: pointer; }
+#dexClose { background: var(--cyan); color: var(--ink); border-color: var(--cyan); }
+#dexDone { margin: 0; font: 900 18px var(--body); color: var(--amber); }
+#grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.it { border: 1px solid rgba(255, 255, 255, .12); padding: 10px 12px 12px; display: grid; gap: 3px; align-content: start; min-width: 0; }
+.it.f { border-color: var(--line); background: rgba(95, 232, 255, .05); }
+.it .no { font: 400 12px var(--dot); color: var(--mute); }
+.it .nm { font: 900 16px/1.4 var(--body); }
+.it:not(.f) .nm { color: #6d6580; letter-spacing: .3em; }
+.it .wk { font: 700 13px var(--body); color: var(--amber); }
+.it .nt { font: 500 12px/1.6 var(--body); color: var(--mute); }
+body.dexopen #hud { visibility: hidden; }
+@media (max-width: 640px) {
+  .keys { display: none; }
+  .top, .bottom { left: calc(env(safe-area-inset-left, 0px) + 14px); right: calc(env(safe-area-inset-right, 0px) + 14px); }
+  .brand .w { font-size: 26px; }
+  .brand .e { font-size: 13px; }
+  .brand .e b { display: block; font-size: 11px; margin-top: 2px; }
+  #dexBtn { padding: 6px 10px 4px; gap: 6px; font-size: 12px; }
+  #dexBtn b { font-size: 20px; }
+  #toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 206px); }
+}
+</style>
+</head>
+<body>
+
+<canvas id="view" tabindex="0" aria-label="ネオ上野の3D路地"></canvas>
+
+<section id="intro" aria-labelledby="ttl">
+  <div class="card">
+    <h1 class="big" id="ttl">SF NIGHT<span>VOL.3</span></h1>
+    <p class="lead">ネオ上野を歩く<small>サイバーパンクを語る夜・告知画像の3D版</small></p>
+    <p class="p">告知画像の雨の路地を、そのまま歩けるようにしました。街のあちこちにSF作品のネタが仕込んであります。気になる看板や落書きに照準を合わせると、ネタ図鑑に記録されます。</p>
+    <div class="ev">12.8 TUE　18:00 – 23:00　<b>学術バーQ（上野）／ SFから始める学術交流</b></div>
+    <ul class="how desk">
+      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>・矢印キーで移動</li>
+      <li>ドラッグで見回す</li>
+      <li><kbd>Shift</kbd>で走る</li>
+      <li><kbd>Tab</kbd>でネタ図鑑</li>
+    </ul>
+    <ul class="how mob">
+      <li>左下のスティックで移動</li>
+      <li>画面をなぞって見回す</li>
+      <li>右上のボタンでネタ図鑑</li>
+    </ul>
+    <div class="start"><button id="go" type="button" disabled>準備中…</button><span id="load" role="status">読み込み中…</span></div>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div class="top">
+    <div class="brand"><div class="w">SF NIGHT<span>VOL.3</span></div><div class="e">12.8 TUE 18:00–23:00　<b>学術バーQ（上野）</b></div></div>
+    <button id="dexBtn" type="button">ネタ図鑑<b id="cnt">00/00</b></button>
+  </div>
+  <div id="reticle"></div><div id="dot"></div><div id="scan" hidden>解析中</div>
+  <div class="tag" hidden></div><div class="tag" hidden></div><div class="tag" hidden></div><div class="tag" hidden></div><div class="tag" hidden></div><div class="tag" hidden></div>
+  <div id="toast" role="status" aria-live="polite"><span class="k"></span><span class="n"></span><span class="w"></span><span class="o"></span></div>
+  <div id="stick"><div id="knob"></div></div>
+  <div class="bottom">
+    <div class="keys"><kbd>WASD</kbd> 移動　ドラッグ 見回す（ダブルクリックでマウス固定）　<kbd>Shift</kbd> 走る　<kbd>V</kbd> 水彩　<kbd>M</kbd> 雨音　<kbd>Tab</kbd> 図鑑</div>
+    <div class="tg">
+      <button id="bW" type="button" aria-pressed="true">水彩</button>
+      <button id="bS" type="button" aria-pressed="true">雨音 ON</button>
+      <button id="bQ" type="button">画質 標準</button>
+    </div>
+  </div>
+</div>
+
+<aside id="dex" hidden aria-labelledby="dexTtl">
+  <div class="dex-in">
+    <div class="dex-h">
+      <div><h2 id="dexTtl">ネタ図鑑<span id="dexCnt">0 / 0</span></h2><p>見つけていないネタは、ヒントの場所で照準を合わせてください。答え合わせと深掘りは当日、学術バーQで。</p></div>
+      <div class="dex-b"><button id="dexReset" type="button">記録を消す</button><button id="dexClose" type="button">街に戻る</button></div>
+    </div>
+    <p id="dexDone" hidden>コンプリート！ 12月8日、学術バーQで会いましょう。</p>
+    <ul id="grid"></ul>
+  </div>
+</aside>
+
+<script>if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="./st-walk.js"></script>
+</body>
+</html>
